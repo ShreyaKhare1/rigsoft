@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    #myFile{
+      display: block;
+      margin: 10px;
+    }
+    h4{
+      color:yellowgreen;
+    }
+     h2,h3{
+      color:maroon;
+      text-align: center;
+    }
+    body{
+      background-image: url('{{ url_for("static", filename="IMG-20240731-WA0000.jpg") }}');
+      
+    }
+    input{
+      width: 160px;
+    }
+    .special{
+      height: 50px;
+      font-size: larger;
+      font-weight: bold;
+      color: brown;
+    }
+    .card{
+      width: 198px;
+    }
+    .card-text{
+      font-size: 20px;
+      color: maroon;
+      font-weight: bold;
+    }
+    .btn {
+      margin-left: 600px;
+    }
+    .form-control{
+      width:50%;
+    }
+    .img{
+      float: right;
+    }
+    .form{
+      display: inline;
+    }
+    ul {
+            list-style-type: none; /* Removes the dots */
+            padding-left: 0; /* Removes the default padding */
+        }
+  </style>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</head>
+<body >
+  <h2 > PTRE ROP Simulator and predictor</h2>
+  <h3>A solution for ROP Prediction while drilling</h3>
+  <form action="/" method="post" enctype="multipart/form-data">
+    <div class="mb-3">
+      <h4><label>Choose xlsx well data file</label></h4>
+    <input type="file" id="myFile"  name="file" class="form-control">
+    <input type="submit" value="Upload">
+  </div>
+  </form>
+  <form action="/prediction" method="post"  >
+    <div>
+      <h4>ROP Predictor</h4>
+    <label>Choose well phase</label>  
+    <select name="wellphase" >
+      
+      <option value="36">36"</option>
+      <option value="26">26"</option>
+      <option value="20">20"</option>
+      <option value="17.5">17.5"</option>
+      <option value="12.25">12.25"</option>
+      <option value="8.5">8.5"</option>
+    </select>
+    <label>Choose prediction model</label>
+    <select name="model">
+      <option value="lr">Linear regression</option>
+      <option value="rf">Random Forest</option>
+    </select>
+    <div class="special">Enter drilling variables</div>
+    </div>
+   
+    Measured depth(ft) <input type="number" name="d" step="0.01">
+    
+     Weight on bit(klbs) <input type="number" name="wob" step="0.01" >
+    
+    
+    Pump press(psi) <input type="number" name="pp" step="0.01">
+    
+    Surface Torque(KPa) <input type="number" name="st" step="0.01">
+    Rotary speed<input type="number" name="rs" step="0.01">
+    Lithology<input type="number" name="l" placeholder="1-5">
+    Bit Condition<input type="number" name="bc" placeholder="10-1">
+    <input type="submit" value="submit" class="btn btn-primary">
+  </form>
+  
+  <br><br>
+  {% if img_data %}
+  <img src={{img_data}}  class="img-fluid img" alt="Graph Image"/>
+{% endif %}
+  <div class="card">
+  <div class="card-body">
+    <h5 class="card-title">Predicted ROP(ft/hr)</h5>
+    <p id="message" class="card-text">{{ my_variable }}</p></div>
+    <p></p>
+    
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <h5 class="card-title">Predicted BoB Time(hrs)</h5>
+      <p  class="card-text">{{ sum }}</p></div>
+      <p></p>
+      
+    </div>
+  
+  <form action="/show_img" method="post" class="form">
+    <button type="submit">Show Graph</button>
+</form>
+<form action="/simulation" method="post" enctype="multipart/form-data">
+  
+    <h4><label>Choose xlsx well data file for simulation</label></h4>
+  <input type="file"   name="file" >
+  <input type="submit" value="Upload">
+  
+</form>
+<div class="p-3 mb-2 bg-primary-subtle text-primary-emphasis">
+  <div class="container text-center">
+    <div class="row">
+      <div class="col">
+        ROP
+        <ul>
+          {% for pred in preds %}
+            <li>{{ pred }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="col">
+        Depth
+        <ul>
+          {% for pred in d %}
+            <li>{{ pred }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="col">
+        Weight On Bit
+        <ul>
+          {% for pred in w %}
+            <li>{{ pred }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="col">
+        Pump Press
+        <ul>
+          {% for pred in p %}
+            <li>{{ pred }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="col">
+        Surface Torque
+        <ul>
+          {% for pred in t %}
+            <li>{{ pred }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="col">
+        Rotary Speed
+        <ul>
+          {% for pred in s %}
+            <li>{{ pred }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+  <script>
+    let file=document.querySelector("#myFile");
+    
+  </script>
+</body>
+</html>
